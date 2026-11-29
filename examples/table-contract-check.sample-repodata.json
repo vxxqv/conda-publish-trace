@@ -1,0 +1,19 @@
+{
+  "info": {
+    "subdir": "noarch",
+    "repodata_version": 1
+  },
+  "packages": {},
+  "packages.conda": {
+    "table-contract-check-0.3.0-pyh5ded981_0.conda": {
+      "name": "table-contract-check",
+      "version": "0.3.0",
+      "build": "pyh5ded981_0",
+      "build_number": 0,
+      "subdir": "noarch",
+      "noarch": "python",
+      "depends": ["python >=3.11"]
+    }
+  },
+  "removed": []
+}
