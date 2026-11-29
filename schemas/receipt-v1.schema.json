@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Conda Publish Trace receipt",
+  "description": "Independent observations of one exact public Conda package build.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "target", "registry", "channel", "index"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "target": { "$ref": "#/$defs/target" },
+    "registry": { "$ref": "#/$defs/observation" },
+    "channel": { "$ref": "#/$defs/observation" },
+    "labelChannel": { "$ref": "#/$defs/observation" },
+    "index": { "$ref": "#/$defs/observation" }
+  },
+  "if": { "properties": { "target": { "required": ["label"] } } },
+  "then": { "required": ["labelChannel"] },
+  "else": { "not": { "required": ["labelChannel"] } },
+  "$defs": {
+    "component": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$" },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "package", "version", "subdir", "filename"],
+      "properties": {
+        "channel": { "$ref": "#/$defs/component" },
+        "package": { "$ref": "#/$defs/component" },
+        "version": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+!-]{0,127}$" },
+        "subdir": { "type": "string", "maxLength": 128, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "filename": { "type": "string", "maxLength": 395, "pattern": "^[A-Za-z0-9_.+!-]+(\\.conda|\\.tar\\.bz2)$" },
+        "label": { "$ref": "#/$defs/component" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "detail"],
+      "properties": {
+        "status": { "enum": ["observed", "not_seen", "unavailable", "unchecked"] },
+        "url": { "type": "string", "pattern": "^https://(api|conda)\\.anaconda\\.org/" },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "httpStatus": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "detail": { "type": "string", "minLength": 1 },
+        "labels": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/component" } },
+        "sha256": { "$ref": "#/$defs/digest" },
+        "uploadedAt": { "type": "string", "format": "date-time" },
+        "snapshot": { "type": "string", "minLength": 1 },
+        "snapshotSHA256": { "$ref": "#/$defs/digest" },
+        "cacheStatus": { "enum": ["HIT", "MISS", "NONE", "EXPIRED", "STALE", "BYPASS", "REVALIDATED", "UPDATING", "DYNAMIC"] },
+        "cacheAgeSeconds": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      },
+      "dependentRequired": {
+        "snapshotSHA256": ["snapshot"],
+        "httpStatus": ["observedAt", "url"],
+        "cacheStatus": ["httpStatus"],
+        "cacheAgeSeconds": ["httpStatus"]
+      }
+    }
+  }
+}

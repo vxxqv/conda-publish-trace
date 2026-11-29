@@ -1,0 +1,22 @@
+name: Wrong or unclear observation
+description: Report how a public package or local repodata snapshot was classified.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: CLI or viewer version
+      description: Copy the result of `conda-publish-trace version` or identify the viewer URL.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed and expected result
+      description: Identify the affected stage and include the exact public filename and UTC time if helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Share the command, a sanitized receipt, or a small synthetic snapshot. Leave out credentials, private URLs, and private snapshot names.
