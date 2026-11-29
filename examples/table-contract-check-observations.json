@@ -1,0 +1,105 @@
+{
+  "client": "one Windows client",
+  "builds": [
+    {
+      "version": "0.3.0",
+      "basename": "noarch/table-contract-check-0.3.0-pyh5ded981_0.conda",
+      "registry": {
+        "method": "GET",
+        "url": "https://api.anaconda.org/dist/conda-forge/table-contract-check/0.3.0/noarch/table-contract-check-0.3.0-pyh5ded981_0.conda",
+        "status": 200,
+        "observedAt": "2026-11-29T22:45:48.217208+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:48 GMT",
+          "CF-Cache-Status": "DYNAMIC",
+          "Content-Type": "application/json"
+        },
+        "distribution": {
+          "basename": "noarch/table-contract-check-0.3.0-pyh5ded981_0.conda",
+          "version": "0.3.0",
+          "labels": [
+            "main"
+          ],
+          "sha256": "92ce9ca5ebe6725ff03834ce89bd4843cf7c0cad665d5a1fed5cbdd34458d084",
+          "upload_time": "2026-11-29 15:17:52.571000+00:00",
+          "subdir": "noarch"
+        }
+      },
+      "channel": {
+        "method": "HEAD",
+        "url": "https://conda.anaconda.org/conda-forge/noarch/table-contract-check-0.3.0-pyh5ded981_0.conda",
+        "status": 200,
+        "observedAt": "2026-11-29T22:45:48.295207+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:48 GMT",
+          "Age": "21811",
+          "Cache-Control": "public, max-age=1200",
+          "CF-Cache-Status": "HIT",
+          "Content-Type": "binary/octet-stream"
+        }
+      },
+      "labelMain": {
+        "method": "HEAD",
+        "url": "https://conda.anaconda.org/conda-forge/label/main/noarch/table-contract-check-0.3.0-pyh5ded981_0.conda",
+        "status": 200,
+        "observedAt": "2026-11-29T22:45:49.256538+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:49 GMT",
+          "Cache-Control": "max-age=540, public",
+          "CF-Cache-Status": "DYNAMIC",
+          "Content-Type": "application/octet-stream"
+        }
+      }
+    },
+    {
+      "version": "0.4.0",
+      "basename": "noarch/table-contract-check-0.4.0-pyh5ded981_0.conda",
+      "registry": {
+        "method": "GET",
+        "url": "https://api.anaconda.org/dist/conda-forge/table-contract-check/0.4.0/noarch/table-contract-check-0.4.0-pyh5ded981_0.conda",
+        "status": 200,
+        "observedAt": "2026-11-29T22:45:49.572551+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:49 GMT",
+          "CF-Cache-Status": "DYNAMIC",
+          "Content-Type": "application/json"
+        },
+        "distribution": {
+          "basename": "noarch/table-contract-check-0.4.0-pyh5ded981_0.conda",
+          "version": "0.4.0",
+          "labels": [
+            "main"
+          ],
+          "sha256": "55f3f9dbad014d4a60608577f58743287a7152c40080c30a5d240ef7002c9368",
+          "upload_time": "2026-11-29 22:12:33.362000+00:00",
+          "subdir": "noarch"
+        }
+      },
+      "channel": {
+        "method": "HEAD",
+        "url": "https://conda.anaconda.org/conda-forge/noarch/table-contract-check-0.4.0-pyh5ded981_0.conda",
+        "status": 404,
+        "observedAt": "2026-11-29T22:45:49.626456+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:49 GMT",
+          "Age": "179",
+          "Cache-Control": "public, max-age=1200",
+          "CF-Cache-Status": "HIT",
+          "Content-Type": "text/html; charset=utf-8"
+        }
+      },
+      "labelMain": {
+        "method": "HEAD",
+        "url": "https://conda.anaconda.org/conda-forge/label/main/noarch/table-contract-check-0.4.0-pyh5ded981_0.conda",
+        "status": 200,
+        "observedAt": "2026-11-29T22:45:50.006121+00:00",
+        "headers": {
+          "Date": "Sun, 29 Nov 2026 22:45:49 GMT",
+          "Cache-Control": "max-age=540, public",
+          "CF-Cache-Status": "DYNAMIC",
+          "Content-Type": "application/octet-stream"
+        }
+      }
+    }
+  ]
+}
