@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Inspect local bzip2-compressed repodata directly and keep the checksum of the supplied file bytes.
+- Set a bounded size limit with `--index-max-mib` for larger trusted snapshots. The default remains 256 MiB.
+- Exercise plain, compressed, truncated, and oversized inputs on every native release runner.
+
 ## 0.1.0
 
 - Check the public Anaconda file record, canonical channel URL and optional label URL for the same build. Record each response independently, with UTC times and any recognized cache headers.

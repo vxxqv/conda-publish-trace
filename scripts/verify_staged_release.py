@@ -1,6 +1,7 @@
 """Run the native acceptance checks on one archive from a staging artifact."""
 
 import argparse
+import bz2
 import hashlib
 import json
 from pathlib import Path
@@ -70,11 +71,11 @@ def run(executable, arguments, exit_code):
     return result.stdout
 
 
-def inspect_index(executable, snapshot, exit_code):
+def inspect_index(executable, snapshot, exit_code, *options):
     arguments = [
         "--index-only", "--channel", "conda-forge", "--package", "table-contract-check",
         "--version", "0.3.0", "--subdir", "noarch", "--file", FILENAME,
-        "--index", snapshot, "--require", "index", "--format", "json",
+        "--index", snapshot, "--require", "index", "--format", "json", *options,
     ]
     return run(executable, arguments, exit_code)
 
@@ -108,6 +109,18 @@ def accept(dist, version, target, source_commit):
         if run(executable, ["version"], 0).splitlines() != [f"{TOOL} {version[1:]}"]:
             raise ValueError("binary version disagrees with the staged version")
         check_snapshot(executable, SAMPLE, "observed", 0)
+        compressed = Path(directory) / "sample.json.bz2"
+        compressed.write_bytes(bz2.compress(SAMPLE.read_bytes()))
+        check_snapshot(executable, compressed, "observed", 0)
+        truncated = Path(directory) / "truncated.json.bz2"
+        truncated.write_bytes(compressed.read_bytes()[:-4])
+        if inspect_index(executable, truncated, 2):
+            raise ValueError("truncated index produced a receipt")
+        expanded = Path(directory) / "expanded.json.bz2"
+        expanded.write_bytes(bz2.compress(SAMPLE.read_bytes() + b" " * (1 << 20)))
+        if inspect_index(executable, expanded, 2, "--index-max-mib", "1"):
+            raise ValueError("oversized decoded index produced a receipt")
+        check_snapshot(executable, expanded, "observed", 0)
         absent = Path(directory) / "absent.json"
         absent.write_text('{"info":{"subdir":"noarch"},"packages":{},"packages.conda":{}}\n', encoding="utf-8")
         check_snapshot(executable, absent, "not_seen", 1)

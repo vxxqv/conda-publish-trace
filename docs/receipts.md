@@ -17,9 +17,18 @@ The index result describes the supplied file, whose source and age are yours to 
 
 From a clone of the repository, append `--index examples/table-contract-check.sample-repodata.json` to the [README example](../README.md#check-a-published-build). The sample uses the real filename in a synthetic index. Its `observed` index result applies to that example file.
 
-The CLI accepts uncompressed JSON snapshots up to 256 MiB. It checks `packages.conda` for `.conda` files and `packages` for `.tar.bz2` files. A filename listed in `removed` is reported as `not_seen` in that snapshot. CEP 36 allows its direct URL to remain accessible. A conflicting active and removed entry, a missing package map, invalid JSON, or a mismatched `info.subdir` is an input error with exit code `2`. [CEP 36 schema](https://conda.org/learn/ceps/cep-0036/#schema)
+The CLI accepts JSON and bzip2-compressed `.json.bz2` snapshots. It reads the compressed file directly. The default limit is 256 MiB for both the supplied file and decoded JSON. For a larger trusted snapshot, set `--index-max-mib` to a value from 1 to 1024, for example `--index-max-mib 512`. A result from a filtered snapshot applies only to that subset.
 
-The `sha256` field on the registry or index stage describes the digest that source reported for the package. `snapshotSHA256` identifies the exact local JSON bytes, including formatting. The CLI reads the snapshot without sending it over the network. Its receipt includes the basename, so review the receipt before sharing.
+For example, save the public conda-forge `noarch` index and look for one exact build. Record the URL and retrieval time with the resulting receipt if you share it.
+
+```sh
+curl --fail --location --output repodata.json.bz2 https://conda.anaconda.org/conda-forge/noarch/repodata.json.bz2
+conda-publish-trace --channel conda-forge --package table-contract-check --version 0.3.0 --subdir noarch --file table-contract-check-0.3.0-pyh5ded981_0.conda --index repodata.json.bz2 --index-only --require index --format json
+```
+
+It checks `packages.conda` for `.conda` files and `packages` for `.tar.bz2` files. A filename listed in `removed` is reported as `not_seen` in that snapshot. CEP 36 allows its direct URL to remain accessible. A conflicting active and removed entry, a missing package map, a corrupt stream, invalid JSON, or a mismatched `info.subdir` is an input error with exit code `2`. [CEP 36 schema](https://conda.org/learn/ceps/cep-0036/#schema)
+
+The `sha256` field on the registry or index stage describes the digest that source reported for the package. `snapshotSHA256` identifies the exact supplied file bytes, including compression for a `.bz2` snapshot and formatting for plain JSON. The CLI reads the snapshot without sending it over the network. Its receipt includes the basename, so review the receipt before sharing.
 
 ## Compare observations
 

@@ -12,7 +12,7 @@ Anaconda.org listed Table Contract Check 0.4.0 while the canonical URL returned 
 
 Download the binary for your platform from [GitHub Releases](https://github.com/vxxqv/conda-publish-trace/releases/latest) and put it on your path. The example checks the published [Table Contract Check 0.3.0 build](https://anaconda.org/conda-forge/table-contract-check/files).
 
-With Go 1.24 or newer, you can also use `go install github.com/vxxqv/conda-publish-trace/cmd/conda-publish-trace@v0.1.0`.
+With Go 1.24 or newer, you can also use `go install github.com/vxxqv/conda-publish-trace/cmd/conda-publish-trace@v0.2.0`.
 
 ```sh
 conda-publish-trace --channel conda-forge --package table-contract-check --version 0.3.0 --subdir noarch --file table-contract-check-0.3.0-pyh5ded981_0.conda --label main --format json
@@ -22,13 +22,13 @@ Use the filename, version and subdir from the package’s Files page. The comman
 
 ## Compare a saved index
 
-Add `--index PATH` to check an uncompressed `repodata.json` snapshot you already have. Use the snapshot from the subdir and label you want to inspect. For an offline example, run this command from the source repository.
+Add `--index PATH` to check a `repodata.json` or `repodata.json.bz2` snapshot you already have. Use the snapshot from the subdir and label you want to inspect. For an offline example, run this command from the source repository.
 
 ```sh
 conda-publish-trace --channel conda-forge --package table-contract-check --version 0.3.0 --subdir noarch --file table-contract-check-0.3.0-pyh5ded981_0.conda --index examples/table-contract-check.sample-repodata.json --index-only --require index --format json
 ```
 
-The example index is synthetic. Its receipt contains the snapshot filename and SHA-256 and leaves the live checks unchecked.
+The example index is synthetic. Its receipt contains the snapshot filename and SHA-256 and leaves the live checks unchecked. With a `.bz2` file, that hash is the SHA-256 of the downloaded compressed bytes.
 
 | Status | Meaning |
 | --- | --- |
