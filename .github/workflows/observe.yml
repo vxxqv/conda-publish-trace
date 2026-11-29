@@ -45,17 +45,17 @@ jobs:
         shell: bash
         run: |
           directory=$(mktemp -d "$RUNNER_TEMP/conda-observation.XXXXXXXX")
-          archive="conda-publish-trace-v0.1.0-linux-amd64.tar.gz"
+          archive="conda-publish-trace-v0.2.0-linux-amd64.tar.gz"
           (
             cd "$directory"
             curl --fail --silent --show-error --location --retry 2 \
               --proto '=https' --proto-redir '=https' --output "$archive" \
-              "https://github.com/vxxqv/conda-publish-trace/releases/download/v0.1.0/$archive"
+              "https://github.com/vxxqv/conda-publish-trace/releases/download/v0.2.0/$archive"
             printf '%s  %s\n' \
-              '69ebb277b4b79dee4c2033d9d53682bd341ec47b1a758f829cf75c79286756e4' "$archive" \
+              'e564f6a3118d78771ff777c2800a2272fcbaef373d734e08e7150c155cbdfbd7' "$archive" \
               | sha256sum --check --strict
             tar --extract --gzip --file "$archive" --no-same-owner --no-same-permissions conda-publish-trace
-            test "$(./conda-publish-trace version)" = "conda-publish-trace 0.1.0"
+            test "$(./conda-publish-trace version)" = "conda-publish-trace 0.2.0"
           )
           printf 'TRACE_DIRECTORY=%s\n' "$directory" >> "$GITHUB_ENV"
 
