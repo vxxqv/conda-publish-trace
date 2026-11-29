@@ -12,7 +12,7 @@ Anaconda.org listed Table Contract Check 0.4.0 while the canonical URL returned 
 
 Download the binary for your platform from [GitHub Releases](https://github.com/vxxqv/conda-publish-trace/releases/latest) and put it on your path. The example checks the published [Table Contract Check 0.3.0 build](https://anaconda.org/conda-forge/table-contract-check/files).
 
-With Go 1.24 or newer, you can also use `go install github.com/vxxqv/conda-publish-trace/cmd/conda-publish-trace@v0.1.0`.
+With Go 1.24 or newer, you can also use `go install github.com/vxxqv/conda-publish-trace/cmd/conda-publish-trace@v0.2.0`.
 
 ```sh
 conda-publish-trace --channel conda-forge --package table-contract-check --version 0.3.0 --subdir noarch --file table-contract-check-0.3.0-pyh5ded981_0.conda --label main --format json

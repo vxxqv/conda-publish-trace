@@ -17,7 +17,7 @@ import (
 	"github.com/vxxqv/conda-publish-trace/internal/trace"
 )
 
-const toolVersion = "0.1.0"
+const toolVersion = "0.2.0"
 const maxSnapshotMiB = 1024
 
 var stages = []string{"registry", "channel", "label", "index"}
