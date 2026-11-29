@@ -3,6 +3,8 @@ message: "If you use Conda Publish Trace, cite the exact release."
 title: "Conda Publish Trace"
 type: software
 version: "0.1.0"
+date-released: 2026-11-29
+doi: "10.5281/zenodo.24665128"
 license: MIT
 authors:
   - family-names: Patni
