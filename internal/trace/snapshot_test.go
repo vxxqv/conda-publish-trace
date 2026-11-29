@@ -25,7 +25,7 @@ func TestCompressedSnapshotUsesExactFileDigest(t *testing.T) {
 	archive := decodeCompressedFixture(t, compressedFixture)
 	// A concatenated bzip2 member contains only JSON trailing whitespace.
 	archive = append(archive, decodeCompressedFixture(t, compressedWhitespace)...)
-	index, err := inspectSnapshot(bytes.NewReader(archive), "repodata.json.bz2", artifact)
+	index, err := (Snapshot{Source: bytes.NewReader(archive), Name: "repodata.json.bz2"}).inspect(artifact)
 	if err != nil || index.Status != Observed || index.Snapshot != "repodata.json.bz2" ||
 		index.SnapshotSHA256 != fmt.Sprintf("%x", sha256.Sum256(archive)) {
 		t.Fatalf("got %+v, %v", index, err)
@@ -47,7 +47,8 @@ func TestCompressedSnapshotRejectsIncompleteInputAndEnforcesBothLimits(t *testin
 		{"decoded limit", append(bytes.Clone(archive), whitespace...), 512, "decoded repodata exceeds"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			index, err := inspectBoundedSnapshot(bytes.NewReader(test.input), "repodata.json.bz2", artifact, test.limit)
+			snapshot := Snapshot{Source: bytes.NewReader(test.input), Name: "repodata.json.bz2", MaxBytes: test.limit}
+			index, err := snapshot.inspect(artifact)
 			if err == nil || !strings.Contains(err.Error(), test.error) || index.Status != "" {
 				t.Fatalf("got %+v, wanted error with %q, got %v", index, test.error, err)
 			}

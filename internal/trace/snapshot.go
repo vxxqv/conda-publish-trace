@@ -11,7 +11,13 @@ import (
 	"strings"
 )
 
-const MaxSnapshotBytes = 256 << 20
+const DefaultSnapshotMiB = 256
+
+type Snapshot struct {
+	Source   io.Reader
+	Name     string
+	MaxBytes int64
+}
 
 type snapshotMatch struct {
 	found   bool
@@ -19,15 +25,16 @@ type snapshotMatch struct {
 	sha256  string
 }
 
-func inspectSnapshot(source io.Reader, name string, target Target) (Observation, error) {
-	return inspectBoundedSnapshot(source, name, target, MaxSnapshotBytes)
-}
-
-func inspectBoundedSnapshot(source io.Reader, name string, target Target, maxBytes int64) (Observation, error) {
+func (snapshot Snapshot) inspect(target Target) (Observation, error) {
+	maxBytes := snapshot.MaxBytes
+	if maxBytes == 0 {
+		maxBytes = DefaultSnapshotMiB << 20
+	}
+	name := snapshot.Name
 	if name == "" {
 		name = "repodata.json"
 	}
-	fileBytes := &io.LimitedReader{R: source, N: maxBytes + 1}
+	fileBytes := &io.LimitedReader{R: snapshot.Source, N: maxBytes + 1}
 	digest := sha256.New()
 	decoded := io.TeeReader(fileBytes, digest)
 	if strings.HasSuffix(strings.ToLower(name), ".bz2") {

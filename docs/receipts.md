@@ -17,7 +17,7 @@ The index result describes the supplied file, whose source and age are yours to 
 
 From a clone of the repository, append `--index examples/table-contract-check.sample-repodata.json` to the [README example](../README.md#check-a-published-build). The sample uses the real filename in a synthetic index. Its `observed` index result applies to that example file.
 
-The CLI accepts JSON and bzip2-compressed `.json.bz2` snapshots. It reads the compressed file directly and caps both the input file and decoded JSON at 256 MiB. If the full snapshot exceeds the limit, use a smaller snapshot from the intended scope and report which one you used. A result from a filtered snapshot applies only to that subset.
+The CLI accepts JSON and bzip2-compressed `.json.bz2` snapshots. It reads the compressed file directly. The default limit is 256 MiB for both the supplied file and decoded JSON. For a larger trusted snapshot, set `--index-max-mib` to a value from 1 to 1024, for example `--index-max-mib 512`. A result from a filtered snapshot applies only to that subset.
 
 For example, save the public conda-forge `noarch` index and look for one exact build. Record the URL and retrieval time with the resulting receipt if you share it.
 

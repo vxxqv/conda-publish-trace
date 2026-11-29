@@ -90,6 +90,7 @@ func TestRequiredStagesKeepEvidenceOnFailure(t *testing.T) {
 func TestArgumentErrorsStopBeforeNetwork(t *testing.T) {
 	for _, extras := range [][]string{
 		{"--timeout", "0s"}, {"--index-only"}, {"--require", "channel,channel"}, {"--require", "index"},
+		{"--index-max-mib", "0"}, {"--index-max-mib", "1025"}, {"--index-max-mib", "512"},
 		{"--require", "label"}, {"--format", "other"}, {"extra"}, {"--subdir", "../../other"},
 	} {
 		args := append(append([]string{}, options...), extras...)

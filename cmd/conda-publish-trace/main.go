@@ -18,6 +18,7 @@ import (
 )
 
 const toolVersion = "0.1.0"
+const maxSnapshotMiB = 1024
 
 var stages = []string{"registry", "channel", "label", "index"}
 
@@ -47,6 +48,7 @@ func run(ctx context.Context, args []string, output, diagnostics io.Writer, clie
 	flags.StringVar(&target.Filename, "file", "", "exact .conda or .tar.bz2 filename")
 	flags.StringVar(&target.Label, "label", "", "also check the explicit label URL")
 	indexPath := flags.String("index", "", "local repodata snapshot (.json or .json.bz2)")
+	indexMaxMiB := flags.Int("index-max-mib", trace.DefaultSnapshotMiB, "limit for the input file and decoded repodata, in MiB (1 to 1024)")
 	indexOnly := flags.Bool("index-only", false, "check only the supplied snapshot, without network calls")
 	format := flags.String("format", "text", "report format: text or json")
 	require := flags.String("require", "", "comma-separated required observations: registry,channel,label,index")
@@ -75,6 +77,10 @@ func run(ctx context.Context, args []string, output, diagnostics io.Writer, clie
 		err = fmt.Errorf("--format must be text or json")
 	case *indexOnly && *indexPath == "":
 		err = fmt.Errorf("--index-only requires --index")
+	case *indexMaxMiB < 1 || *indexMaxMiB > maxSnapshotMiB:
+		err = fmt.Errorf("--index-max-mib must be between 1 and %d", maxSnapshotMiB)
+	case *indexMaxMiB != trace.DefaultSnapshotMiB && *indexPath == "":
+		err = fmt.Errorf("--index-max-mib requires --index")
 	case *timeout <= 0:
 		err = fmt.Errorf("--timeout must be positive")
 	default:
@@ -85,8 +91,7 @@ func run(ctx context.Context, args []string, output, diagnostics io.Writer, clie
 		return 2
 	}
 
-	var snapshot io.Reader
-	var snapshotName string
+	var snapshot trace.Snapshot
 	if *indexPath != "" {
 		info, err := os.Stat(*indexPath)
 		if err != nil || !info.Mode().IsRegular() {
@@ -99,17 +104,16 @@ func run(ctx context.Context, args []string, output, diagnostics io.Writer, clie
 			return 2
 		}
 		defer file.Close()
-		snapshot = file
-		snapshotName = filepath.Base(*indexPath)
+		snapshot = trace.Snapshot{Source: file, Name: filepath.Base(*indexPath), MaxBytes: int64(*indexMaxMiB) << 20}
 	}
 
 	var receipt trace.Receipt
 	if *indexOnly {
-		receipt, err = trace.InspectLocal(target, snapshot, snapshotName)
+		receipt, err = trace.InspectLocal(target, snapshot)
 	} else {
 		ctx, cancel := context.WithTimeout(ctx, *timeout)
 		defer cancel()
-		receipt, err = trace.Inspect(ctx, client, target, snapshot, snapshotName)
+		receipt, err = trace.Inspect(ctx, client, target, snapshot)
 	}
 	if err != nil {
 		fmt.Fprintln(diagnostics, err)

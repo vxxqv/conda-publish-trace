@@ -105,8 +105,8 @@ func escapedPath(base string, segments ...string) string {
 
 // Inspect checks one registry record and the channel URLs without following redirects.
 // The index, if supplied, is a local uncompressed repodata JSON snapshot.
-func Inspect(ctx context.Context, client *http.Client, target Target, snapshot io.Reader, snapshotName string) (Receipt, error) {
-	result, err := localReceipt(target, snapshot, snapshotName)
+func Inspect(ctx context.Context, client *http.Client, target Target, snapshot Snapshot) (Receipt, error) {
+	result, err := localReceipt(target, snapshot)
 	if err != nil {
 		return Receipt{}, err
 	}
@@ -136,14 +136,14 @@ func Inspect(ctx context.Context, client *http.Client, target Target, snapshot i
 }
 
 // InspectLocal checks the supplied snapshot without making network requests.
-func InspectLocal(target Target, snapshot io.Reader, snapshotName string) (Receipt, error) {
-	if snapshot == nil {
+func InspectLocal(target Target, snapshot Snapshot) (Receipt, error) {
+	if snapshot.Source == nil {
 		return Receipt{}, fmt.Errorf("index-only mode requires a repodata snapshot")
 	}
-	return localReceipt(target, snapshot, snapshotName)
+	return localReceipt(target, snapshot)
 }
 
-func localReceipt(target Target, snapshot io.Reader, snapshotName string) (Receipt, error) {
+func localReceipt(target Target, snapshot Snapshot) (Receipt, error) {
 	if err := target.validate(); err != nil {
 		return Receipt{}, err
 	}
@@ -154,8 +154,8 @@ func localReceipt(target Target, snapshot io.Reader, snapshotName string) (Recei
 	if target.Label != "" {
 		result.LabelChannel = &skipped
 	}
-	if snapshot != nil {
-		index, err := inspectSnapshot(snapshot, snapshotName, target)
+	if snapshot.Source != nil {
+		index, err := snapshot.inspect(target)
 		if err != nil {
 			return Receipt{}, fmt.Errorf("repodata snapshot: %w", err)
 		}

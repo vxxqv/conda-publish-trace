@@ -76,7 +76,7 @@ func TestInspectSeparatesRegistryChannelAndIndexObservations(t *testing.T) {
 		}
 	})}
 	snapshot := `{"info":{"subdir":"noarch"},"packages.conda":{"demo-tool-0.2.0-pyh5ded981_0.conda":{}}}`
-	got, err := Inspect(context.Background(), client, target, strings.NewReader(snapshot), "current_repodata.json")
+	got, err := Inspect(context.Background(), client, target, Snapshot{Source: strings.NewReader(snapshot), Name: "current_repodata.json"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +118,7 @@ func TestInspectNeverFollowsRedirects(t *testing.T) {
 			Body:       headBody{t},
 		}, nil
 	})}
-	got, err := Inspect(context.Background(), client, artifact, nil, "")
+	got, err := Inspect(context.Background(), client, artifact, Snapshot{})
 	if err != nil || calls != 2 || got.Registry.Status != Unavailable || got.Channel.Status != Unavailable ||
 		got.Registry.HTTPStatus != http.StatusFound || got.Channel.HTTPStatus != http.StatusFound ||
 		got.LabelChannel != nil || got.Index.Status != Unchecked {
@@ -153,7 +153,7 @@ func TestOperationalFailuresDoNotHideOtherObservations(t *testing.T) {
 				}
 				return &http.Response{StatusCode: http.StatusOK, Body: headBody{t}}, nil
 			})}
-			got, err := Inspect(context.Background(), client, artifact, nil, "")
+			got, err := Inspect(context.Background(), client, artifact, Snapshot{})
 			if err != nil || got.Registry.Status != tc.want || got.Registry.HTTPStatus != tc.status || got.Channel.Status != Observed {
 				t.Fatalf("receipt=%+v, error=%v", got, err)
 			}
@@ -166,7 +166,7 @@ func TestOperationalFailuresDoNotHideOtherObservations(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: headBody{t}}, nil
 	})}
-	got, err := Inspect(context.Background(), client, artifact, nil, "")
+	got, err := Inspect(context.Background(), client, artifact, Snapshot{})
 	if err != nil || got.Registry.Status != Unavailable || got.Registry.HTTPStatus != 0 || got.Channel.Status != Observed {
 		t.Fatalf("receipt=%+v, error=%v", got, err)
 	}
@@ -187,7 +187,7 @@ func TestInvalidTargetAndSnapshotFailBeforeNetwork(t *testing.T) {
 	} {
 		target := artifact
 		change(&target)
-		if _, err := Inspect(context.Background(), client, target, nil, ""); err == nil {
+		if _, err := Inspect(context.Background(), client, target, Snapshot{}); err == nil {
 			t.Errorf("accepted invalid target %+v", target)
 		}
 	}
@@ -209,7 +209,7 @@ func TestInvalidTargetAndSnapshotFailBeforeNetwork(t *testing.T) {
 		`{`,
 		`{} {}`,
 	} {
-		if _, err := Inspect(context.Background(), client, artifact, strings.NewReader(snapshot), "invalid.json"); err == nil {
+		if _, err := Inspect(context.Background(), client, artifact, Snapshot{Source: strings.NewReader(snapshot), Name: "invalid.json"}); err == nil {
 			t.Errorf("accepted invalid index %s", snapshot)
 		}
 	}
@@ -228,7 +228,7 @@ func TestInspectLocalSnapshotExtensionsAbsenceAndRemoved(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			target := artifact
 			target.Filename = strings.TrimSuffix(target.Filename, ".conda") + tc.extension
-			got, err := inspectSnapshot(strings.NewReader(tc.body), "", target)
+			got, err := (Snapshot{Source: strings.NewReader(tc.body)}).inspect(target)
 			if err != nil || got.Status != tc.status || got.SHA256 != tc.sha || got.Snapshot != "repodata.json" {
 				t.Fatalf("observation=%+v, error=%v", got, err)
 			}
@@ -243,14 +243,14 @@ func TestInspectLocalKeepsLiveObservationsUnchecked(t *testing.T) {
 	target := artifact
 	target.Label = "main"
 	snapshot := `{"packages.conda":{}}` + "\n "
-	receipt, err := InspectLocal(target, strings.NewReader(snapshot), "sample.json")
+	receipt, err := InspectLocal(target, Snapshot{Source: strings.NewReader(snapshot), Name: "sample.json"})
 	if err != nil || receipt.Registry.Status != Unchecked || receipt.Channel.Status != Unchecked ||
 		receipt.LabelChannel == nil || receipt.LabelChannel.Status != Unchecked || receipt.Channel.URL != "" ||
 		receipt.Registry.ObservedAt != "" || receipt.Index.Status != NotSeen ||
 		receipt.Index.SnapshotSHA256 != fmt.Sprintf("%x", sha256.Sum256([]byte(snapshot))) {
 		t.Fatalf("receipt=%+v, error=%v", receipt, err)
 	}
-	if _, err := InspectLocal(target, nil, ""); err == nil {
+	if _, err := InspectLocal(target, Snapshot{}); err == nil {
 		t.Fatal("accepted nil local snapshot")
 	}
 }
