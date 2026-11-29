@@ -1,6 +1,6 @@
 # Conda Publish Trace
 
-[![CI](https://github.com/vxxqv/conda-publish-trace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/conda-publish-trace/actions/workflows/ci.yml) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24665128.svg)](https://doi.org/10.5281/zenodo.24665128)
+[![CI](https://github.com/vxxqv/conda-publish-trace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/conda-publish-trace/actions/workflows/ci.yml) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24665428.svg)](https://doi.org/10.5281/zenodo.24665428)
 
 Check where an exact Conda build is visible after publication. One receipt shows the Anaconda.org file record, the canonical and optional labelled channel paths, and membership in a saved index. Each observation has its own outcome.
 
