@@ -1,0 +1,5 @@
+/build/
+/conda-publish-trace
+/conda-publish-trace.exe
+__pycache__/
+*.py[cod]
