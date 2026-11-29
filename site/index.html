@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2f6">
+  <meta name="description" content="Inspect a Conda Publish Trace receipt and read its registry, download, and local index observations.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Conda Publish Trace · Receipt viewer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#receipt-controls">Skip to receipt controls</a>
+  <header class="masthead">
+    <div class="shell">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Conda Publish Trace</a>
+      <a class="source-link" href="https://github.com/vxxqv/conda-publish-trace">Source &amp; CLI <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <section class="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">Where is this conda build visible?</h1>
+      <p>Read a publication receipt, from the registry record to the channel endpoint and an optional local index snapshot.</p>
+    </section>
+
+    <section class="receipt-controls" id="receipt-controls" aria-label="Open a receipt" tabindex="-1">
+      <div class="control-row">
+        <fieldset>
+          <legend>Historical capture</legend>
+          <button type="button" data-example="historical" aria-pressed="false" aria-describedby="capture-date">Table Contract Check 0.4.0</button>
+          <p class="capture-date" id="capture-date"><time datetime="2026-11-29T22:45:00Z">29 Nov 2026, 22:45 UTC</time></p>
+        </fieldset>
+        <fieldset>
+          <legend>Synthetic examples</legend>
+          <div class="example-buttons">
+            <button type="button" data-example="registry" aria-pressed="false">Registry record only</button>
+            <button type="button" data-example="ready" aria-pressed="false">Seen in channel and index</button>
+          </div>
+        </fieldset>
+        <div class="import">
+          <p class="tool-label" id="import-title">Your receipt</p>
+          <div class="import-buttons">
+            <button type="button" id="paste-toggle" aria-expanded="false" aria-controls="paste-form">Paste JSON</button>
+            <button type="button" id="open-file">Open JSON file</button>
+            <input type="file" id="file-input" aria-label="Receipt file" accept=".json,application/json,text/plain" hidden>
+          </div>
+        </div>
+      </div>
+      <div class="compare-prompt" id="compare-prompt" hidden>
+        <p>Paste or open a second receipt for the same build and requested label.</p>
+        <button type="button" id="cancel-compare">Cancel comparison</button>
+      </div>
+      <form id="paste-form" hidden novalidate>
+        <label for="json-input">Conda Publish Trace JSON</label>
+        <textarea id="json-input" spellcheck="false" autocapitalize="off" autocomplete="off" rows="7" aria-describedby="receipt-limit" placeholder="Paste the JSON receipt from the CLI"></textarea>
+        <button type="submit" class="primary">View receipt <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="receipt-limit" id="receipt-limit">Receipts up to 1 MiB stay in this browser.</p>
+      <p class="error" id="input-error" role="alert" hidden></p>
+      <noscript><p>Enable JavaScript to inspect a receipt with the browser viewer.</p></noscript>
+    </section>
+
+    <section class="empty" id="empty" aria-labelledby="empty-title">
+      <h2 id="empty-title">No receipt open</h2>
+      <p>Choose an example above, or open the JSON produced by the CLI with <code>--format json</code>.</p>
+    </section>
+
+    <section class="receipt" id="receipt" aria-labelledby="receipt-heading" hidden>
+      <div class="target">
+        <p class="provenance" id="provenance"></p>
+        <a id="capture-source" class="capture-source" href="https://github.com/vxxqv/conda-publish-trace/blob/main/docs/table-contract-check-case.md" hidden>Read the historical evidence notes <span aria-hidden="true">↗</span></a>
+        <div class="target-heading">
+          <h2 id="receipt-heading" tabindex="-1"></h2>
+          <span class="version" id="target-version"></span>
+        </div>
+        <dl class="target-fields" id="target-fields"></dl>
+        <div class="receipt-actions">
+          <button type="button" id="copy-receipt">Copy receipt JSON</button>
+          <button type="button" id="start-compare" aria-expanded="false" aria-controls="compare-prompt">Compare another receipt</button>
+        </div>
+        <div id="copy-fallback" class="copy-fallback" hidden>
+          <label for="copy-text">Clipboard unavailable. Copy the selected JSON.</label>
+          <textarea id="copy-text" rows="5" readonly></textarea>
+        </div>
+        <p class="copy-status" id="copy-status" role="status"></p>
+      </div>
+      <div class="comparison" id="comparison" hidden>
+        <h3 id="comparison-title" tabindex="-1">Compare the saved observations</h3>
+        <p>First and second follow the order you opened them. Timestamps describe individual checks. Compare index snapshots only with their original scope and age in mind.</p>
+        <table aria-labelledby="comparison-title">
+          <thead><tr><th scope="col">Source</th><th scope="col">First receipt</th><th scope="col">Second receipt</th></tr></thead>
+          <tbody id="comparison-rows"></tbody>
+        </table>
+        <button type="button" id="dismiss-comparison">Close comparison</button>
+      </div>
+      <div class="observations-heading">
+        <h3>Source observations</h3>
+        <p>Each status applies to the endpoint or snapshot shown for that source.</p>
+      </div>
+      <div class="observations" id="observations"></div>
+    </section>
+
+    <section class="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">Reading the index observation</h2>
+      <p>A local <code>repodata.json</code> snapshot shows what that copy contained. A solver uses channel priorities and environment constraints to decide what it can install.</p>
+      <a href="https://conda.org/learn/ceps/cep-0036/">Read about channel metadata</a>
+    </section>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </main>
+</body>
+</html>
