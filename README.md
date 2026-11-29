@@ -52,6 +52,8 @@ go test ./...
 
 To run the viewer locally, run `python -m http.server --directory site 8000` and open `http://localhost:8000/`.
 
+To capture the public endpoints from a hosted runner, use the [manual GitHub Actions workflow](docs/github-actions.md).
+
 ## License
 
 [MIT](LICENSE)
