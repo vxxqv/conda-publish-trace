@@ -22,13 +22,13 @@ Use the filename, version and subdir from the package’s Files page. The comman
 
 ## Compare a saved index
 
-Add `--index PATH` to check an uncompressed `repodata.json` snapshot you already have. Use the snapshot from the subdir and label you want to inspect. For an offline example, run this command from the source repository.
+Add `--index PATH` to check a `repodata.json` or `repodata.json.bz2` snapshot you already have. Use the snapshot from the subdir and label you want to inspect. For an offline example, run this command from the source repository.
 
 ```sh
 conda-publish-trace --channel conda-forge --package table-contract-check --version 0.3.0 --subdir noarch --file table-contract-check-0.3.0-pyh5ded981_0.conda --index examples/table-contract-check.sample-repodata.json --index-only --require index --format json
 ```
 
-The example index is synthetic. Its receipt contains the snapshot filename and SHA-256 and leaves the live checks unchecked.
+The example index is synthetic. Its receipt contains the snapshot filename and SHA-256 and leaves the live checks unchecked. With a `.bz2` file, that hash is the SHA-256 of the downloaded compressed bytes.
 
 | Status | Meaning |
 | --- | --- |
