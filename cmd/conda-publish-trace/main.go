@@ -46,7 +46,7 @@ func run(ctx context.Context, args []string, output, diagnostics io.Writer, clie
 	flags.StringVar(&target.Subdir, "subdir", "", "channel subdirectory, such as noarch")
 	flags.StringVar(&target.Filename, "file", "", "exact .conda or .tar.bz2 filename")
 	flags.StringVar(&target.Label, "label", "", "also check the explicit label URL")
-	indexPath := flags.String("index", "", "local uncompressed repodata JSON snapshot")
+	indexPath := flags.String("index", "", "local repodata snapshot (.json or .json.bz2)")
 	indexOnly := flags.Bool("index-only", false, "check only the supplied snapshot, without network calls")
 	format := flags.String("format", "text", "report format: text or json")
 	require := flags.String("require", "", "comma-separated required observations: registry,channel,label,index")

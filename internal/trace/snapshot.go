@@ -2,6 +2,7 @@ package trace
 
 import (
 	"bytes"
+	"compress/bzip2"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -19,15 +20,26 @@ type snapshotMatch struct {
 }
 
 func inspectSnapshot(source io.Reader, name string, target Target) (Observation, error) {
+	return inspectBoundedSnapshot(source, name, target, MaxSnapshotBytes)
+}
+
+func inspectBoundedSnapshot(source io.Reader, name string, target Target, maxBytes int64) (Observation, error) {
 	if name == "" {
 		name = "repodata.json"
 	}
-	limited := &io.LimitedReader{R: source, N: MaxSnapshotBytes + 1}
+	fileBytes := &io.LimitedReader{R: source, N: maxBytes + 1}
 	digest := sha256.New()
-	decoder := json.NewDecoder(io.TeeReader(limited, digest))
-	match, err := readSnapshot(decoder, target)
-	if limited.N == 0 {
-		return Observation{}, fmt.Errorf("input exceeds 256 MiB")
+	decoded := io.TeeReader(fileBytes, digest)
+	if strings.HasSuffix(strings.ToLower(name), ".bz2") {
+		decoded = bzip2.NewReader(decoded)
+	}
+	jsonBytes := &io.LimitedReader{R: decoded, N: maxBytes + 1}
+	match, err := readSnapshot(json.NewDecoder(jsonBytes), target)
+	if fileBytes.N == 0 {
+		return Observation{}, fmt.Errorf("snapshot file exceeds %d bytes", maxBytes)
+	}
+	if jsonBytes.N == 0 {
+		return Observation{}, fmt.Errorf("decoded repodata exceeds %d bytes", maxBytes)
 	}
 	if err != nil {
 		return Observation{}, err
