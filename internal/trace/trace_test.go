@@ -142,6 +142,7 @@ func TestOperationalFailuresDoNotHideOtherObservations(t *testing.T) {
 		{"missing", "", 404, NotSeen},
 		{"limited", "", 429, Unavailable},
 		{"wrong file", `{"basename":"noarch/other.conda","version":"0.3.0"}`, 200, Unavailable},
+		{"duplicate file", `{"basename":"noarch/other.conda","basename":"noarch/demo-tool-0.3.0-pyh5ded981_0.conda","version":"0.3.0"}`, 200, Unavailable},
 		{"malformed JSON", `{"broken"`, 200, Unavailable},
 		{"oversized", strings.Repeat(" ", MaxRegistryBytes+1), 200, Unavailable},
 	} {
@@ -193,9 +194,11 @@ func TestInvalidTargetAndSnapshotFailBeforeNetwork(t *testing.T) {
 	for _, snapshot := range []string{
 		`{"info":{"subdir":"linux-64"}}`,
 		`{"info":null}`,
+		`{"info":{"subdir":"linux-64","subdir":"noarch"},"packages":{}}`,
 		`{"packages":[] }`,
 		`{"packages.conda":{"demo-tool-0.3.0-pyh5ded981_0.conda":null}}`,
 		`{"packages.conda":{"demo-tool-0.3.0-pyh5ded981_0.conda":{"version":"0.2.0"}}}`,
+		`{"packages.conda":{"demo-tool-0.3.0-pyh5ded981_0.conda":{"version":"0.2.0","version":"0.3.0"}}}`,
 		`{"packages.conda":{"demo-tool-0.3.0-pyh5ded981_0.conda":{}},"removed":["demo-tool-0.3.0-pyh5ded981_0.conda"]}`,
 		`{"packages":{"demo-tool-0.3.0-pyh5ded981_0.conda":{}}}`,
 		`{"packages.conda":{"demo-tool-0.3.0-pyh5ded981_0.conda":{},"demo-tool-0.3.0-pyh5ded981_0.conda":{}}}`,

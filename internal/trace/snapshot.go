@@ -1,6 +1,7 @@
 package trace
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -101,9 +102,13 @@ func delimiter(decoder *json.Decoder, want json.Delim) error {
 }
 
 func readSnapshotInfo(decoder *json.Decoder, subdir string) error {
-	var info map[string]json.RawMessage
-	if err := decoder.Decode(&info); err != nil || info == nil {
+	var encoded json.RawMessage
+	if err := decoder.Decode(&encoded); err != nil {
 		return fmt.Errorf("info must be an object")
+	}
+	info, err := uniqueObject(encoded)
+	if err != nil {
+		return fmt.Errorf("invalid info object: %w", err)
 	}
 	if raw, ok := info["subdir"]; ok {
 		var declared string
@@ -143,7 +148,7 @@ func readSnapshotPackages(decoder *json.Decoder, section string, target Target, 
 			Subdir  string `json:"subdir"`
 			SHA256  string `json:"sha256"`
 		}
-		if len(data) == 0 || data[0] != '{' || json.Unmarshal(data, &record) != nil ||
+		if _, err := uniqueObject(data); err != nil || json.Unmarshal(data, &record) != nil ||
 			(record.Name != "" && record.Name != target.Package) ||
 			(record.Version != "" && record.Version != target.Version) ||
 			(record.Subdir != "" && record.Subdir != target.Subdir) || !validDigest(record.SHA256) {
@@ -153,6 +158,36 @@ func readSnapshotPackages(decoder *json.Decoder, section string, target Target, 
 		match.sha256 = strings.ToLower(record.SHA256)
 	}
 	return delimiter(decoder, '}')
+}
+
+func uniqueObject(data []byte) (map[string]json.RawMessage, error) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	if err := delimiter(decoder, '{'); err != nil {
+		return nil, err
+	}
+	record := make(map[string]json.RawMessage)
+	for decoder.More() {
+		token, err := decoder.Token()
+		if err != nil {
+			return nil, err
+		}
+		key := token.(string)
+		if _, found := record[key]; found {
+			return nil, fmt.Errorf("duplicate field")
+		}
+		var value json.RawMessage
+		if err := decoder.Decode(&value); err != nil {
+			return nil, err
+		}
+		record[key] = value
+	}
+	if err := delimiter(decoder, '}'); err != nil {
+		return nil, err
+	}
+	if _, err := decoder.Token(); err != io.EOF {
+		return nil, fmt.Errorf("expected one complete object")
+	}
+	return record, nil
 }
 
 func readRemoved(decoder *json.Decoder, target string, match *snapshotMatch) error {

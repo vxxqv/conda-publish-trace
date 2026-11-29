@@ -242,7 +242,7 @@ func inspectRegistry(ctx context.Context, client *http.Client, endpoint string, 
 			Subdir string `json:"subdir"`
 		} `json:"attrs"`
 	}
-	if err := json.Unmarshal(data, &record); err != nil ||
+	if _, err := uniqueObject(data); err != nil || json.Unmarshal(data, &record) != nil ||
 		record.Basename != target.Subdir+"/"+target.Filename || record.Version != target.Version ||
 		(record.Attrs.Subdir != "" && record.Attrs.Subdir != target.Subdir) || !validDigest(record.SHA256) {
 		observation.Status = Unavailable
