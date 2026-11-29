@@ -1,0 +1,120 @@
+name: Observe a public Conda build
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Public Anaconda.org channel owner
+        required: true
+        type: string
+      package:
+        description: Package name from the Files page
+        required: true
+        type: string
+      version:
+        description: Exact package version
+        required: true
+        type: string
+      subdir:
+        description: Build subdirectory
+        required: true
+        default: noarch
+        type: string
+      filename:
+        description: Complete filename ending in .conda or .tar.bz2
+        required: true
+        type: string
+      label:
+        description: Optional explicit label to check
+        type: string
+      require:
+        description: Optional stage that must observe the build
+        default: none
+        type: choice
+        options: [none, registry, channel, label]
+
+permissions: {}
+
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Verify and unpack the released binary
+        shell: bash
+        run: |
+          directory=$(mktemp -d "$RUNNER_TEMP/conda-observation.XXXXXXXX")
+          archive="conda-publish-trace-v0.1.0-linux-amd64.tar.gz"
+          (
+            cd "$directory"
+            curl --fail --silent --show-error --location --retry 2 \
+              --proto '=https' --proto-redir '=https' --output "$archive" \
+              "https://github.com/vxxqv/conda-publish-trace/releases/download/v0.1.0/$archive"
+            printf '%s  %s\n' \
+              '69ebb277b4b79dee4c2033d9d53682bd341ec47b1a758f829cf75c79286756e4' "$archive" \
+              | sha256sum --check --strict
+            tar --extract --gzip --file "$archive" --no-same-owner --no-same-permissions conda-publish-trace
+            test "$(./conda-publish-trace version)" = "conda-publish-trace 0.1.0"
+          )
+          printf 'TRACE_DIRECTORY=%s\n' "$directory" >> "$GITHUB_ENV"
+
+      - name: Observe the exact build
+        id: trace
+        shell: bash
+        env:
+          TARGET_CHANNEL: ${{ inputs.channel }}
+          TARGET_PACKAGE: ${{ inputs.package }}
+          TARGET_VERSION: ${{ inputs.version }}
+          TARGET_SUBDIR: ${{ inputs.subdir }}
+          TARGET_FILENAME: ${{ inputs.filename }}
+          TARGET_LABEL: ${{ inputs.label }}
+          REQUIRE_STAGE: ${{ inputs.require }}
+        run: |
+          arguments=(
+            --channel "$TARGET_CHANNEL" --package "$TARGET_PACKAGE" --version "$TARGET_VERSION"
+            --subdir "$TARGET_SUBDIR" --file "$TARGET_FILENAME" --format json --timeout 40s
+          )
+          if [[ -n "$TARGET_LABEL" ]]; then
+            arguments+=(--label "$TARGET_LABEL")
+          fi
+          if [[ "$REQUIRE_STAGE" != none ]]; then
+            arguments+=(--require "$REQUIRE_STAGE")
+          fi
+          receipt="$TRACE_DIRECTORY/public-build-receipt.json"
+          code=0
+          "$TRACE_DIRECTORY/conda-publish-trace" "${arguments[@]}" > "$receipt" || code=$?
+          case "$code" in 0|1|2) ;; *) exit "$code" ;; esac
+          printf 'code=%s\n' "$code" >> "$GITHUB_OUTPUT"
+          if [[ -s "$receipt" ]]; then
+            python3 - "$receipt" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          receipt = json.loads(Path(sys.argv[1]).read_bytes())
+          labels = {"registry": "Registry record", "channel": "Canonical URL", "labelChannel": "Label URL"}
+          states = {"observed": "Observed", "not_seen": "Not seen", "unavailable": "Unavailable"}
+          with Path(sys.argv[2]).open("a", encoding="utf-8") as summary:
+              summary.write("### Public Conda build observation\n\n| Stage | Result |\n| --- | --- |\n")
+              for field, label in labels.items():
+                  if field in receipt:
+                      summary.write(f"| {label} | {states[receipt[field]['status']]} |\n")
+          PY
+            printf 'receipt=%s\n' "$receipt" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Keep the receipt even when a required stage misses
+        if: steps.trace.outputs.receipt != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-build-observation
+          path: ${{ steps.trace.outputs.receipt }}
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Return the selected requirement result
+        shell: bash
+        env:
+          TRACE_RESULT: ${{ steps.trace.outputs.code }}
+        run: exit "$TRACE_RESULT"
