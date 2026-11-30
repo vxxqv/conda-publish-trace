@@ -11,3 +11,13 @@ python -B -m unittest discover -s tests/browser -v
 ```
 
 When reporting a live discrepancy, share the exact public package coordinates and a sanitized receipt with its UTC times. Include the expected and observed stage. Remove any private snapshot names before posting. Report security concerns through the [security policy](SECURITY.md).
+
+## Release citation
+
+Update `CITATION.cff` before staging a release. Its top-level `version` must match the CLI and the staging version. Reserve an exact-version archive DOI before tagging if the release will cite that DOI.
+
+```sh
+python scripts/verify_citation_version.py CITATION.cff v0.2.0
+```
+
+Use the version being staged in the command. The staging workflow runs the same check before building packages.
