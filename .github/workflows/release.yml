@@ -39,12 +39,15 @@ jobs:
         with:
           go-version: '1.27.4'
           cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.10'
       - name: Validate the selected identity
         id: identity
         shell: bash
         run: |
-          [[ "$RELEASE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python scripts/verify_citation_version.py CITATION.cff "$RELEASE_VERSION"
           tool="$RUNNER_TEMP/conda-publish-trace-check"
           go build -trimpath -buildvcs=false -o "$tool" ./cmd/conda-publish-trace
           test "$("$tool" version)" = "conda-publish-trace ${RELEASE_VERSION#v}"
