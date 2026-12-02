@@ -39,6 +39,10 @@ jobs:
           cp site/index.html site/style.css site/app.mjs site/historical-case.mjs "$directory/"
           printf 'artifact_name=conda-publish-trace-pages-%s-%s\n' \
             "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Add Cloudflare Web Analytics to the published site
+        uses: vxxqv/vxxqv.github.io/.github/actions/web-analytics@e1ce91c034dd3909d5e3656bfe0088e2a2f9d693
+        with:
+          directory: ${{ runner.temp }}/conda-publish-trace-site
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ${{ runner.temp }}/conda-publish-trace-site
