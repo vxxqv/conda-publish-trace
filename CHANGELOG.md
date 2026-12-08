@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Check the top-level citation version before staging release binaries.
+- Document the release preflight and pin the hosted observation job to the verified 0.2.0 binary.
+
 ## 0.2.0
 
 - Inspect local bzip2-compressed repodata directly and keep the checksum of the supplied file bytes.
