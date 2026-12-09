@@ -2,9 +2,8 @@ cff-version: 1.2.0
 message: "If you use Conda Publish Trace, cite the exact release."
 title: "Conda Publish Trace"
 type: software
-version: "0.2.0"
-date-released: 2026-11-29
-doi: "10.5281/zenodo.24665428"
+version: "0.2.1"
+date-released: 2026-12-08
 license: MIT
 authors:
   - family-names: Patni
@@ -12,3 +11,11 @@ authors:
     orcid: "https://orcid.org/0009-0005-1859-5107"
 repository-code: "https://github.com/vxxqv/conda-publish-trace"
 url: "https://vxxqv.github.io/conda-publish-trace/"
+references:
+  - type: software
+    title: "conda-publish-trace"
+    version: "0.2.0"
+    doi: "10.5281/zenodo.24665428"
+    authors:
+      - family-names: Patni
+        given-names: Vivaan
